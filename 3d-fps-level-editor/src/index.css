@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0a0a0f;
+  --panel: #14141c;
+  --panel-2: #1d1d28;
+  --border: #2a2a3a;
+  --text: #e8e8f0;
+  --muted: #8a8aa0;
+  --accent: #00ffcc;
+  --accent-2: #ff3366;
+  --warn: #ffcc00;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden;
+}
+
+canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #0a0a0f; }
+::-webkit-scrollbar-thumb { background: #2a2a3a; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #3a3a4a; }
+
+/* Pixel font feel */
+.font-mono-game {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: 0.02em;
+}
+
+/* Glow effects */
+.glow-accent {
+  box-shadow: 0 0 20px rgba(0, 255, 204, 0.3), 0 0 40px rgba(0, 255, 204, 0.1);
+}
+.glow-red {
+  box-shadow: 0 0 20px rgba(255, 51, 102, 0.3);
+}
+
+/* Animations */
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+.animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+
+@keyframes scan {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 100%; }
+}
+
+.crt-lines {
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%);
+  background-size: 100% 4px;
+}
+
+/* Grid cells */
+.cell {
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  transition: filter 0.1s;
+}
+.cell:hover { filter: brightness(1.4); }
+
+.wall-0 { background: #000; }
+.wall-1 { background: #8b0000; background-image: linear-gradient(45deg, #a00 25%, #700 25%, #700 50%, #a00 50%, #a00 75%, #700 75%); background-size: 8px 8px; }
+.wall-2 { background: #006400; background-image: linear-gradient(135deg, #080 25%, #050 25%, #050 50%, #080 50%, #080 75%, #050 75%); background-size: 8px 8px; }
+.wall-3 { background: #00008b; background-image: linear-gradient(45deg, #00a 25%, #006 25%, #006 50%, #00a 50%, #00a 75%, #006 75%); background-size: 8px 8px; }
+.wall-4 { background: #555; background-image: repeating-linear-gradient(0deg, #666 0px, #666 2px, #444 2px, #444 4px); }
+.wall-5 { background: #8b8b00; background-image: linear-gradient(45deg, #aa0 25%, #770 25%, #770 50%, #aa0 50%, #aa0 75%, #770 75%); background-size: 8px 8px; }
+.wall-6 { background: #4b0082; background-image: linear-gradient(45deg, #60a 25%, #307 25%, #307 50%, #60a 50%, #60a 75%, #307 75%); background-size: 8px 8px; }
+
+.entity-player { box-shadow: inset 0 0 0 2px #00ffcc; }
+.entity-enemy { box-shadow: inset 0 0 0 2px #ff3366; }
+.entity-health { box-shadow: inset 0 0 0 2px #ff5555; }
+.entity-ammo { box-shadow: inset 0 0 0 2px #ffaa00; }
+.entity-treasure { box-shadow: inset 0 0 0 2px #ffd700; }
+.entity-exit { box-shadow: inset 0 0 0 2px #00ff00; animation: pulse-glow 1s ease-in-out infinite; }
+.entity-key { box-shadow: inset 0 0 0 2px #ff00ff; }
+.entity-powerup { box-shadow: inset 0 0 0 2px #00ccff; }
+
+.badge-sign {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  font-size: 10px;
+  pointer-events: none;
+  line-height: 1;
+}
+
+/* Button styles */
+.btn {
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+  font-weight: 500;
+  font-size: 14px;
+}
+.btn:hover { background: #252533; border-color: #3a3a4a; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.btn-primary:hover { background: #33ffd6; border-color: #33ffd6; }
+
+.btn-danger {
+  background: transparent;
+  color: var(--accent-2);
+  border-color: var(--accent-2);
+}
+.btn-danger:hover { background: rgba(255, 51, 102, 0.15); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+.tool-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  margin-bottom: 4px;
+  background: #1a1a24;
+  border: 2px solid transparent;
+  color: var(--text);
+  border-radius: 5px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+.tool-btn:hover { background: #252533; }
+.tool-btn.active { border-color: var(--accent); background: rgba(0, 255, 204, 0.08); }
+
+.tool-swatch {
+  width: 18px;
+  height: 18px;
+  border: 1px solid #000;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* Slider */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #2a2a3a;
+  border-radius: 2px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 255, 204, 0.6);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+select, input[type="text"], input[type="number"] {
+  background: #0a0a0f;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+/* Game UI */
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.hud-bar {
+  width: 180px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+  overflow: hidden;
+  box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+.hud-bar-fill {
+  height: 100%;
+  transition: width 0.25s ease, background 0.25s;
+}
+
+/* Mobile controls */
+.joystick-base {
+  width: 110px;
+  height: 110px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  position: relative;
+  touch-action: none;
+}
+.joystick-stick {
+  width: 46px;
+  height: 46px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  position: absolute;
+  top: 32px;
+  left: 32px;
+  pointer-events: none;
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.4);
+}
+
+@media (pointer: coarse) {
+  .mobile-controls { display: flex !important; }
+}
